@@ -58,9 +58,9 @@ function groupByCountry(beans) {
   return groups;
 }
 
-// 近接する丸を押し合って重ならないようにする
+// 近接する点を少しだけ押し合って、重ならないようにする
 function spreadBubbles(groups, u) {
-  const items = groups.map((c) => ({ c, ox: c.x, oy: c.y, x: c.x, y: c.y, r: (8 + c.list.length * 2) * u }));
+  const items = groups.map((c) => ({ c, ox: c.x, oy: c.y, x: c.x, y: c.y, r: 6 * u }));
   for (let it = 0; it < 80; it++) {
     for (const a of items) for (const b of items) {
       if (a === b) continue;
@@ -99,6 +99,26 @@ function BubbleRipples({ x, y, r, u }) {
           );
         })
       )}
+    </g>
+  );
+}
+
+// 国の目印は数字を出さず、小さく光る点にする。選んでいる国はあたたかい灯りの色、ほかは茶色
+function GlowDot({ x, y, u, on, delay }) {
+  const still = prefersReducedMotion();
+  const halo = on ? [14, 19] : [8, 12];
+  const fade = on ? '0.6;1;0.6' : '0.25;0.75;0.25';
+  return (
+    <g>
+      <circle cx={x} cy={y} r={halo[0] * u} fill={`url(#${on ? 'glow-on' : 'glow-off'})`} opacity={on ? 0.9 : 0.6}>
+        {!still && (
+          <>
+            <animate attributeName="r" values={`${halo[0] * u};${halo[1] * u};${halo[0] * u}`} dur="3.2s" begin={`${delay}s`} repeatCount="indefinite" />
+            <animate attributeName="opacity" values={fade} dur="3.2s" begin={`${delay}s`} repeatCount="indefinite" />
+          </>
+        )}
+      </circle>
+      <circle cx={x} cy={y} r={(on ? 5.5 : 4) * u} fill={on ? '#b8864a' : '#6b5a45'} />
     </g>
   );
 }
@@ -234,6 +254,14 @@ export default function HomeMap({ beans }) {
           preserveAspectRatio="xMidYMid slice"
           className="block w-full h-full"
         >
+          <defs>
+            {[['glow-on', '#e0a552'], ['glow-off', '#8a7050']].map(([id, color]) => (
+              <radialGradient key={id} id={id}>
+                <stop offset="0%" stopColor={color} stopOpacity="0.85" />
+                <stop offset="100%" stopColor={color} stopOpacity="0" />
+              </radialGradient>
+            ))}
+          </defs>
           <rect x="-300" y="-300" width="1800" height="1200" fill={SEA} />
           {world?.all.map((d, i) => (
             <path key={i} d={d} fill={LAND} stroke={LAND_LINE} strokeWidth="0.5" vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
@@ -245,35 +273,18 @@ export default function HomeMap({ beans }) {
 
           {bubbleItems.map((p, i) => {
             const on = centerSlug === p.c.slug;
-            const moved = Math.hypot(p.x - p.ox, p.y - p.oy) > 3 * u;
             return (
               <g
                 key={p.c.slug}
-                style={{ cursor: 'pointer', opacity: centerSlug && !on ? 0.45 : 1 }}
+                style={{ cursor: 'pointer', opacity: centerSlug && !on ? 0.8 : 1 }}
                 onClick={() => enterCountry(p.c.slug)}
               >
-                {moved && (
-                  <>
-                    <line x1={p.ox} y1={p.oy} x2={p.x} y2={p.y} stroke="#443A35" strokeWidth={1.2 * u} />
-                    <circle cx={p.ox} cy={p.oy} r={2.4 * u} fill="#443A35" />
-                  </>
-                )}
-                <circle cx={p.x} cy={p.y} r={p.r * 1.5} fill="transparent" />
-                {on && <BubbleRipples key={p.c.slug} x={p.x} y={p.y} r={p.r} u={u} />}
-                <circle cx={p.x} cy={p.y} r={p.r * (on ? 0.76 : 0.85)} fill="#6b5a45" opacity={on ? 0.9 : 0.72} stroke="rgba(250,249,246,.9)" strokeWidth={1.2 * u} />
-                <text
-                  x={p.x}
-                  y={p.y + 3.3 * u}
-                  textAnchor="middle"
-                  fontSize={10.5 * u}
-                  fill="#faf9f6"
-                  style={{ fontFamily: "'Cormorant Garamond', serif", fontWeight: 400 }}
-                >
-                  {p.c.list.length}
-                </text>
+                <circle cx={p.x} cy={p.y} r={16 * u} fill="transparent" />
+                {on && <BubbleRipples key={p.c.slug} x={p.x} y={p.y} r={18 * u} u={u} />}
+                <GlowDot x={p.x} y={p.y} u={u} on={on} delay={(i % 5) * 0.5} />
                 {on && <text
                   x={Math.max(p.x, vb.x + 30 * u)}
-                  y={p.y - p.r * 0.85 - 4 * u}
+                  y={p.y - 13 * u}
                   textAnchor="middle"
                   fontSize={8.5 * u}
                   fill="#4a4038"
@@ -389,7 +400,7 @@ export default function HomeMap({ beans }) {
               );
             })}
           </div>
-          <p className="px-[18px] text-[11px]" style={{ color: '#8a8070' }}>{tr('丸かカードをタップすると、その国へ寄ります。', 'Tap a circle or a card to zoom into the country.')}</p>
+          <p className="px-[18px] text-[11px]" style={{ color: '#8a8070' }}>{tr('光かカードをタップすると、その国へ寄ります。', 'Tap a light or a card to zoom into the country.')}</p>
         </div>
       )}
 
