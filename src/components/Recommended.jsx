@@ -5,6 +5,7 @@ import { chartImageFor, heroImageFor } from '../lib/curatedImages';
 import { sampleChartColor, colorDistance } from '../lib/chartColor';
 import ChartCrop from './ChartCrop';
 import Reveal from './Reveal';
+import { useLang, countryNameFor } from '../lib/lang';
 
 const COUNT = 4;
 const MAX_SAME_COUNTRY = 2;
@@ -24,6 +25,7 @@ function pickRecommendations(current, currentColor, pool, colors) {
 }
 
 function Card({ item }) {
+  const { lang } = useLang();
   const chart = chartImageFor(item.bean);
   const hero = heroImageFor(item.bean);
   return (
@@ -36,7 +38,7 @@ function Card({ item }) {
         )}
       </div>
       <p className="text-[10px] tracking-[0.1em] mt-3" style={{ color: '#9a9080', margin: '12px 0 0' }}>
-        {item.country?.flag} {item.country?.name}
+        {item.country?.flag} {countryNameFor(item.country, lang)}
       </p>
       <p className="font-serif-jp text-[13px] leading-snug mt-1 group-hover:underline" style={{ color: '#1A181A', margin: '4px 0 0' }}>
         {item.bean.name.trim()}
@@ -46,6 +48,7 @@ function Card({ item }) {
 }
 
 export default function Recommended({ bean, country }) {
+  const { tr } = useLang();
   const [pool, setPool] = useState([]);
   const [colors, setColors] = useState({});
   const [currentColor, setCurrentColor] = useState(null);
@@ -78,7 +81,7 @@ export default function Recommended({ bean, country }) {
   return (
     <Reveal>
       <section className="tight max-w-3xl mx-auto px-6 pt-4 pb-12">
-        <p className="text-[10px] tracking-[0.28em] mb-5" style={{ color: '#9a9080' }}>YOU MAY ALSO LIKE — 似た国・似た色の豆</p>
+        <p className="text-[10px] tracking-[0.28em] mb-5" style={{ color: '#9a9080' }}>{tr('YOU MAY ALSO LIKE — 似た国・似た色の豆', 'YOU MAY ALSO LIKE')}</p>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-x-4 gap-y-8">
           {picks.map((item) => <Card key={item.bean.id} item={item} />)}
         </div>

@@ -1,4 +1,5 @@
 import { createContext, useContext, useState } from 'react';
+import { COUNTRY_GEO } from './countryGeo';
 
 const LangContext = createContext({ lang: 'ja', setLang: () => {}, tr: (ja) => ja });
 
@@ -38,3 +39,7 @@ export function LangToggle({ className = '', style }) {
     </button>
   );
 }
+
+// 国名の英語表記（国ごとの atlasName。無ければ日本語名のまま）
+export const countryNameFor = (country, lang) =>
+  lang === 'en' ? COUNTRY_GEO[country?.slug]?.atlasName ?? country?.name : country?.name;

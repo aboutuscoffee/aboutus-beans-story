@@ -81,26 +81,27 @@ function FarmDetails({ farm }) {
   );
 }
 
-function LotDetails({ varietyTerms, process, processTerm }) {
+function LotDetails({ lang, varietyTerms, process, processTerm }) {
   const processInfo = process?.body ? process : processTerm;
   return (
     <>
       {varietyTerms.map((t) => (
-        <SubSection key={t.slug} tag="VARIETY" title={`品種　${t.name}`} paragraphs={termParagraphs(t.body)} />
+        <SubSection key={t.slug} tag="VARIETY" title={lang === 'en' ? `Variety: ${t.name}` : `品種　${t.name}`} paragraphs={termParagraphs(t.body)} />
       ))}
       {processInfo?.body && (
-        <SubSection tag="PROCESS" title={`精製方法　${processInfo.name}`} paragraphs={termParagraphs(processInfo.body)} />
+        <SubSection tag="PROCESS" title={lang === 'en' ? `Process: ${processInfo.name}` : `精製方法　${processInfo.name}`} paragraphs={termParagraphs(processInfo.body)} />
       )}
     </>
   );
 }
 
-export default function StorySection({ bean, farm, images = [], chartCropFirst = false, varietyTerms = [], process, processTerm }) {
-  const blocks = buildStoryBlocks(bean, farm);
+export default function StorySection({ lang = 'ja', bean, farm, images = [], chartCropFirst = false, varietyTerms = [], process, processTerm }) {
+  const blocks = buildStoryBlocks(bean, farm, lang);
 
-  const extras = {
+  // 農園の詳細・品種/精製の解説は日本語のみのため、英語表示では出さない
+  const extras = lang === 'en' ? {} : {
     farm: <FarmDetails farm={farm} />,
-    lot: <LotDetails varietyTerms={varietyTerms} process={process} processTerm={processTerm} />,
+    lot: <LotDetails lang={lang} varietyTerms={varietyTerms} process={process} processTerm={processTerm} />,
   };
 
   return (

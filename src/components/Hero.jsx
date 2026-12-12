@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { sampleBottomColor } from '../lib/sampleColor';
 import { cardPalette } from '../lib/cardPalette';
+import { useLang, countryNameFor } from '../lib/lang';
 
 const FALLBACK_RGB = [26, 24, 26];
 const FALLBACK_PALETTE = ['#e6dfcf', '#ebe4d4', '#e3dccb', '#ece5d6', '#e6dfcf'];
@@ -17,6 +18,7 @@ const BLOBS = [
 const CUE = 'About this Bean';
 
 function PhotoHero({ bean, farm, country, image }) {
+  const { lang } = useLang();
   const [rgb, setRgb] = useState(FALLBACK_RGB);
 
   useEffect(() => {
@@ -39,7 +41,7 @@ function PhotoHero({ bean, farm, country, image }) {
 
       <div className="relative h-full flex flex-col items-center justify-end text-center px-6 pb-10">
         <p className="reveal mb-3 text-[11px] tracking-[0.32em]" style={{ color: 'rgba(248,246,242,0.75)', animationDelay: '0.1s' }}>
-          {country?.flag} {country?.name?.toUpperCase()} — {farm?.name}
+          {country?.flag} {countryNameFor(country, lang)?.toUpperCase()} — {farm?.name}
         </p>
         <h1
           className="reveal font-display font-light leading-[1.1] px-2"
@@ -60,6 +62,7 @@ function PhotoHero({ bean, farm, country, image }) {
 
 // シールカード1枚の豆: カードの絵柄は出さず、カードの色（スプラッシュ・レーダーチャート）を水彩のようににじませる
 function WatercolorHero({ bean, farm, country, frontImage, chartImage }) {
+  const { lang } = useLang();
   const [palette, setPalette] = useState(FALLBACK_PALETTE);
 
   useEffect(() => {
@@ -94,7 +97,7 @@ function WatercolorHero({ bean, farm, country, frontImage, chartImage }) {
 
       <div className="relative h-full flex flex-col items-center justify-center text-center px-6">
         <p className="reveal mb-3 text-[11px] tracking-[0.32em]" style={{ color: '#6b6254', animationDelay: '0.1s' }}>
-          {country?.flag} {country?.name?.toUpperCase()} — {farm?.name}
+          {country?.flag} {countryNameFor(country, lang)?.toUpperCase()} — {farm?.name}
         </p>
         <h1
           className="reveal font-display font-light leading-[1.1] px-2"

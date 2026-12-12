@@ -1,5 +1,6 @@
 import RouteMap from './RouteMap';
 import { formatAltitude } from '../lib/text';
+import { useLang, countryNameFor } from '../lib/lang';
 
 function parseChips(raw) {
   if (!raw) return [];
@@ -7,17 +8,18 @@ function parseChips(raw) {
 }
 
 export default function OriginSection({ bean, farm, country, mapOnRight = false }) {
+  const { lang, tr } = useLang();
   const chips = parseChips(country?.flavor_chips);
 
   return (
     <section className="tight max-w-3xl mx-auto px-6 pb-10">
-      <p className="text-[10px] tracking-[0.28em] mb-4" style={{ color: '#9a9080' }}>ORIGIN — 産地への旅</p>
+      <p className="text-[10px] tracking-[0.28em] mb-4" style={{ color: '#9a9080' }}>{tr('ORIGIN — 産地への旅', 'ORIGIN — The Journey')}</p>
       <div className={`flex flex-col ${mapOnRight ? 'md:flex-row-reverse' : 'md:flex-row'} gap-6 md:gap-10 md:items-center`}>
         <div className="w-full max-w-[220px] mx-auto md:mx-0 md:w-[220px] flex-shrink-0">
           <RouteMap
             countrySlug={country?.slug}
             farm={farm}
-            caption={`${(farm?.location ?? country?.region ?? '').toUpperCase()}, ${country?.name?.toUpperCase() ?? ''}`}
+            caption={`${(farm?.location ?? country?.region ?? '').toUpperCase()}, ${countryNameFor(country, lang)?.toUpperCase() ?? ''}`}
             altitude={formatAltitude(bean.altitude)}
           />
         </div>
@@ -25,11 +27,11 @@ export default function OriginSection({ bean, farm, country, mapOnRight = false 
         <div className="flex-1">
           {country?.name && (
             <p className="font-serif-jp text-[17px] mb-3" style={{ color: '#1A181A', margin: 0 }}>
-              {country.flag} {country.name}
+              {country.flag} {countryNameFor(country, lang)}
             </p>
           )}
 
-          {chips.length > 0 && (
+          {lang !== 'en' && chips.length > 0 && (
             <div className="flex flex-wrap gap-1.5 mt-3">
               {chips.map((chip) => (
                 <span
@@ -50,7 +52,7 @@ export default function OriginSection({ bean, farm, country, mapOnRight = false 
             </div>
           )}
 
-          {country?.terroir && (
+          {lang !== 'en' && country?.terroir && (
             <p className="text-[13px] leading-[1.9] mt-4" style={{ color: '#5a5248' }}>
               {country.terroir}
             </p>

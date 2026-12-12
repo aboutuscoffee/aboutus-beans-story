@@ -1,6 +1,7 @@
 import { flowText, extractFlavorTags, formatAltitude } from '../lib/text';
 import RadarChart from './RadarChart';
 import Accordion from './Accordion';
+import { useLang, countryNameFor } from '../lib/lang';
 
 function SpecRow({ label, value }) {
   if (!value) return null;
@@ -13,13 +14,14 @@ function SpecRow({ label, value }) {
 }
 
 export default function ProfileSection({ bean, farm, process }) {
+  const { lang, tr } = useLang();
   const tags = extractFlavorTags(bean.taste_ja);
 
   return (
     <section className="max-w-2xl mx-auto px-6 pb-14">
-      <p className="text-[10px] tracking-[0.28em] mb-4" style={{ color: '#9a9080' }}>FLAVOR NOTES — フレーバーノート</p>
+      <p className="text-[10px] tracking-[0.28em] mb-4" style={{ color: '#9a9080' }}>{tr('FLAVOR NOTES — フレーバーノート', 'FLAVOR NOTES')}</p>
 
-      {tags.length > 0 && (
+      {lang !== 'en' && tags.length > 0 && (
         <div className="flex flex-wrap gap-2 mb-8">
           {tags.map((tag) => (
             <span
@@ -42,15 +44,15 @@ export default function ProfileSection({ bean, farm, process }) {
       <div className="mb-10"><RadarChart bean={bean} /></div>
 
       <div style={{ borderBottom: '0.5px solid #D0C8BE' }}>
-        <Accordion title="産地情報">
-          <SpecRow label="産地" value={farm?.country_name} />
-          <SpecRow label="地域・農園" value={farm?.location ?? farm?.name} />
-          <SpecRow label="生産者" value={bean.producer} />
-          <SpecRow label="標高" value={formatAltitude(bean.altitude)} />
+        <Accordion title={tr('産地情報', 'Origin')}>
+          <SpecRow label={tr('産地', 'Country')} value={lang === 'en' ? countryNameFor({ slug: farm?.country_slug, name: farm?.country_name }, lang) : farm?.country_name} />
+          <SpecRow label={tr('地域・農園', 'Region / Farm')} value={farm?.location ?? farm?.name} />
+          <SpecRow label={tr('生産者', 'Producer')} value={bean.producer} />
+          <SpecRow label={tr('標高', 'Altitude')} value={formatAltitude(bean.altitude)} />
         </Accordion>
-        <Accordion title="品種・精製方法">
-          <SpecRow label="品種" value={flowText(bean.variety)} />
-          <SpecRow label="精製方法" value={process?.name} />
+        <Accordion title={tr('品種・精製方法', 'Variety & Process')}>
+          <SpecRow label={tr('品種', 'Variety')} value={flowText(bean.variety)} />
+          <SpecRow label={tr('精製方法', 'Process')} value={process?.name} />
         </Accordion>
       </div>
     </section>

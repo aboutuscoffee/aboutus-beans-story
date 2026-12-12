@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
 import { PURCHASE_URL } from '../lib/constants';
+import { useLang } from '../lib/lang';
 
 // ヒーローを過ぎたらスクロール中ずっと画面下に購入導線を出しておく
 export default function StickyBuyBar({ bean }) {
+  const { tr } = useLang();
   const [show, setShow] = useState(false);
 
   useEffect(() => {
@@ -33,7 +35,7 @@ export default function StickyBuyBar({ bean }) {
           className="flex-shrink-0 px-5 py-2.5 text-[11px] tracking-[0.15em] whitespace-nowrap"
           style={{ background: '#F8F6F2', color: '#1A181A' }}
         >
-          購入する
+          {tr('購入する', 'Buy')}
         </a>
       </div>
     </div>

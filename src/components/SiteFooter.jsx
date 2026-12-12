@@ -1,4 +1,5 @@
 import { PURCHASE_URL, INSTAGRAM_URL } from '../lib/constants';
+import { useLang } from '../lib/lang';
 
 const BUTTON = 'flex items-center justify-center w-12 h-12 rounded-full transition-colors';
 
@@ -20,10 +21,11 @@ function IconLink({ href, label, children }) {
 
 // ページ最下部: オンラインストアと Instagram への導線（マークだけで伝わるアイコンボタン）
 export default function SiteFooter() {
+  const { tr } = useLang();
   return (
     <footer className="text-center px-6 pt-6 pb-28" style={{ borderTop: '0.5px solid #E0DCD6', maxWidth: '48rem', margin: '0 auto' }}>
       <div className="flex items-center justify-center gap-5 pt-8">
-        <IconLink href={PURCHASE_URL} label="オンラインストア">
+        <IconLink href={PURCHASE_URL} label={tr('オンラインストア', 'Online store')}>
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M5 8h14l-1 12H6L5 8z" />
             <path d="M9 8V6.5a3 3 0 0 1 6 0V8" />
