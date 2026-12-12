@@ -48,17 +48,15 @@ export async function fetchBeanStory(beanId) {
   };
 }
 
-// ホーム画面の世界地図・横スクロールカード用: リリース中の豆を、ピン座標込みで取得する
-// 一般公開前のあいだは「確認中」の豆もラインナップに出す。公開するときは '確認中' を外す
-const LINEUP_STATUSES = ['リリース中', '確認中'];
-export const fetchReleasedBeans = () => fetchBeansByStatus(LINEUP_STATUSES);
+// ホーム画面の世界地図・横スクロールカード用の豆を、ピン座標込みで取得する。
+// 豆プロファイルで「豆のストーリーに公開する」にチェックした豆だけを出す（終売はアーカイブへ）
+export const fetchReleasedBeans = () => fetchBeansWhere((q) => q.eq('story_published', true).neq('status', '終売'));
 
 // 終売した豆（アーカイブ用）
-export const fetchArchivedBeans = () => fetchBeansByStatus('終売');
+export const fetchArchivedBeans = () => fetchBeansWhere((q) => q.eq('status', '終売'));
 
-async function fetchBeansByStatus(status) {
-  const statuses = Array.isArray(status) ? status : [status];
-  const { data: beans, error } = await supabase.from('beans').select('*').in('status', statuses);
+async function fetchBeansWhere(filter) {
+  const { data: beans, error } = await filter(supabase.from('beans').select('*'));
   if (error) throw new Error(error.message);
 
   const farmSlugs = new Set();
