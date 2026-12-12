@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { fetchReleasedBeans } from '../lib/data';
+import { withMinDelay } from '../lib/dropRipple';
 import HomeMap from '../components/HomeMap';
 import { Link } from 'react-router-dom';
 import Ripple from '../components/Ripple';
@@ -66,7 +67,7 @@ export default function Home() {
   const showPushTest = new URLSearchParams(window.location.search).get('test') === 'push';
 
   useEffect(() => {
-    fetchReleasedBeans().then(setBeans).catch((e) => setError(e.message));
+    withMinDelay(fetchReleasedBeans()).then(setBeans).catch((e) => setError(e.message));
   }, []);
 
   return (

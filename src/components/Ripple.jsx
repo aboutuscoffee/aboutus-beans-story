@@ -31,7 +31,7 @@ export default function Ripple({ label, className = '', style }) {
   const logo = <image href={src} x="0" y={OY} width={VW} height={VH} />;
   return (
     <div className={`flex flex-col items-center justify-center ${className}`} style={style} role="status" aria-label={label}>
-      <svg viewBox="0 0 240 240" width="200" height="200" aria-hidden="true" style={{ overflow: 'visible' }}>
+      <svg viewBox="0 0 240 240" width="130" height="130" aria-hidden="true" style={{ overflow: 'visible' }}>
         {still ? (
           logo
         ) : (

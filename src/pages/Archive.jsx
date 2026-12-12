@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { fetchArchivedBeans } from '../lib/data';
+import { withMinDelay } from '../lib/dropRipple';
 import { LangToggle, useLang } from '../lib/lang';
 import { COUNTRY_GEO } from '../lib/countryGeo';
 import { cardThumbFor } from '../lib/curatedImages';
@@ -13,7 +14,7 @@ export default function Archive() {
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    fetchArchivedBeans().then(setBeans).catch((e) => setError(e.message));
+    withMinDelay(fetchArchivedBeans()).then(setBeans).catch((e) => setError(e.message));
   }, []);
 
   return (
