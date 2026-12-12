@@ -13,7 +13,7 @@ const SEA = '#e9e5db';
 const LAND = '#d9cfbd';
 const LAND_LINE = '#bfb39c';
 const AUTO_OPEN_MS = 2000;
-const LINES = [[0, 0.9, '赤道'], [23.44, 0.5], [-23.44, 0.5]];
+const LINES = [[0, 0.6, '赤道'], [23.44, 0.4], [-23.44, 0.4]];
 
 // 等長方形図法（経度・緯度をそのままviewBox座標へ）
 const px = (lng) => (lng + 100) * 4;
@@ -269,7 +269,7 @@ export default function HomeMap({ beans }) {
           {LINES.map(([lat, w]) => (
             <line key={lat} x1="-300" x2="1500" y1={py(lat)} y2={py(lat)} stroke="#8a7a55" strokeOpacity="0.45" strokeWidth={w} vectorEffect="non-scaling-stroke" strokeDasharray={lat === 0 ? undefined : '4 4'} />
           ))}
-          {hl && <path d={hl.d} fill="#f5e4ac" stroke="#8a7a55" strokeWidth="1" vectorEffect="non-scaling-stroke" strokeLinejoin="round" />}
+          {hl && <path d={hl.d} fill="#efe0b8" stroke="#a8996f" strokeWidth="0.6" vectorEffect="non-scaling-stroke" strokeLinejoin="round" />}
 
           {bubbleItems.map((p, i) => {
             const on = centerSlug === p.c.slug;
@@ -316,18 +316,19 @@ export default function HomeMap({ beans }) {
                 onClick={() => selectBean(b.bean.id, true)}
               >
                 <circle cx={x} cy={y} r={r * 2.2} fill="transparent" />
-                {on && <circle cx={x} cy={y} r={r * 2} fill="none" stroke="#6b5a45" strokeWidth={0.9 * u} />}
-                <circle cx={x} cy={y} r={r * (on ? 1.1 : 0.8)} fill="#6b5a45" opacity="0.9" stroke="rgba(250,249,246,.9)" strokeWidth={1.4 * u} />
+                {on && <circle cx={x} cy={y} r={r * 1.9} fill="none" stroke="#6b5a45" strokeOpacity="0.55" strokeWidth={0.5 * u} />}
+                <circle cx={x} cy={y} r={r * (on ? 0.9 : 0.65)} fill="#6b5a45" opacity="0.85" stroke="rgba(250,249,246,.8)" strokeWidth={0.8 * u} />
                 <text
                   x={x}
                   y={below ? y + r * 3.1 : y - r * 1.9}
                   textAnchor="middle"
                   fontSize={9 * u}
-                  fill="#1a181a"
-                  stroke="#fff"
-                  strokeWidth={3 * u}
+                  fill="#4a4038"
+                  stroke="rgba(250,249,246,.85)"
+                  strokeWidth={2.4 * u}
                   paintOrder="stroke"
-                  fontWeight={on ? 600 : 500}
+                  letterSpacing={0.4 * u}
+                  style={{ fontFamily: "'Cormorant Garamond', 'Noto Serif JP', serif", fontWeight: on ? 600 : 500 }}
                 >
                   {b.bean.name.slice(0, 24)}
                 </text>
