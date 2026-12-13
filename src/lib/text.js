@@ -27,3 +27,11 @@ export function formatAltitude(value) {
   if (/m/i.test(v)) return v;
   return /\+$/.test(v) ? `${v.slice(0, -1)}m+` : `${v}m`;
 }
+
+// taste_en の「The flavor You'll find A, B, and C.」の行からフレーバー語を取り出す
+export function extractFlavorTagsEn(tasteText) {
+  const line = (tasteText || '').split('\n').find((l) => /flavou?r/i.test(l));
+  const match = line?.match(/(?:find|enjoy|notice)\s+(.+?)\.?\s*$/i);
+  if (!match) return [];
+  return match[1].split(/,\s*(?:and\s+)?|\s+and\s+/).map((s) => s.replace(/^(a hint of|hints of|notes of)\s+/i, '').trim()).filter(Boolean);
+}

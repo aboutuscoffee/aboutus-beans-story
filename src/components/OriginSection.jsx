@@ -9,7 +9,8 @@ function parseChips(raw) {
 
 export default function OriginSection({ bean, farm, country, mapOnRight = false }) {
   const { lang, tr } = useLang();
-  const chips = parseChips(country?.flavor_chips);
+  const chips = parseChips(lang === 'en' ? country?.flavor_chips_en : country?.flavor_chips);
+  const terroir = lang === 'en' ? country?.terroir_en : country?.terroir;
 
   return (
     <section className="tight max-w-3xl mx-auto px-6 pb-10">
@@ -31,7 +32,7 @@ export default function OriginSection({ bean, farm, country, mapOnRight = false 
             </p>
           )}
 
-          {lang !== 'en' && chips.length > 0 && (
+          {chips.length > 0 && (
             <div className="flex flex-wrap gap-1.5 mt-3">
               {chips.map((chip) => (
                 <span
@@ -52,9 +53,9 @@ export default function OriginSection({ bean, farm, country, mapOnRight = false 
             </div>
           )}
 
-          {lang !== 'en' && country?.terroir && (
+          {terroir && (
             <p className="text-[13px] leading-[1.9] mt-4" style={{ color: '#5a5248' }}>
-              {country.terroir}
+              {terroir}
             </p>
           )}
         </div>

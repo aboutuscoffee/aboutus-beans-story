@@ -28,7 +28,7 @@ export async function fetchBeanStory(beanId) {
   const processTermSlugs = extractSlugs(bean.process, 'term');
   const allTermSlugs = [...new Set([...varietySlugs, ...processTermSlugs])];
   const termsRes = allTermSlugs.length
-    ? await supabase.from('terms').select('slug,name,category,body').in('slug', allTermSlugs)
+    ? await supabase.from('terms').select('*').in('slug', allTermSlugs)
     : { data: [] };
   const termsBySlug = Object.fromEntries(
     (termsRes.data ?? []).map((t) => [t.slug, TERM_BODY_OVERRIDES[t.slug] ? { ...t, body: TERM_BODY_OVERRIDES[t.slug] } : t])

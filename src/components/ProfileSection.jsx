@@ -1,4 +1,4 @@
-import { flowText, extractFlavorTags, formatAltitude } from '../lib/text';
+import { flowText, extractFlavorTags, extractFlavorTagsEn, formatAltitude } from '../lib/text';
 import RadarChart from './RadarChart';
 import Accordion from './Accordion';
 import { useLang, countryNameFor } from '../lib/lang';
@@ -15,13 +15,13 @@ function SpecRow({ label, value }) {
 
 export default function ProfileSection({ bean, farm, process }) {
   const { lang, tr } = useLang();
-  const tags = extractFlavorTags(bean.taste_ja);
+  const tags = lang === 'en' ? extractFlavorTagsEn(bean.taste_en) : extractFlavorTags(bean.taste_ja);
 
   return (
     <section className="max-w-2xl mx-auto px-6 pb-14">
       <p className="text-[10px] tracking-[0.28em] mb-4" style={{ color: '#9a9080' }}>{tr('FLAVOR NOTES — フレーバーノート', 'FLAVOR NOTES')}</p>
 
-      {lang !== 'en' && tags.length > 0 && (
+      {tags.length > 0 && (
         <div className="flex flex-wrap gap-2 mb-8">
           {tags.map((tag) => (
             <span

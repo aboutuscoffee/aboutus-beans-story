@@ -60,20 +60,22 @@ function SubSection({ tag, title, paragraphs }) {
   );
 }
 
-function FarmDetails({ farm }) {
-  const areas = farm?.areas ?? [];
+// 英語表示では英訳の列だけを使う（未入力なら何も出さない）
+function FarmDetails({ farm, lang }) {
+  const areas = (lang === 'en' ? farm?.areas_en : farm?.areas) ?? [];
+  const awards = lang === 'en' ? farm?.awards_en : farm?.awards;
   return (
     <>
       {areas.map((a) => (
         <SubSection key={a.name} title={a.name} paragraphs={[flowText(a.description)]} />
       ))}
-      {farm?.awards && (
+      {awards && (
         <Reveal>
           <p
             className="font-serif-jp text-[14px] leading-[1.9] whitespace-pre-line mt-9 pt-3"
             style={{ color: '#6b5a45', borderTop: '1px solid #D9B77E', margin: 0 }}
           >
-            {stripWiki(farm.awards)}
+            {stripWiki(awards)}
           </p>
         </Reveal>
       )}
@@ -82,14 +84,16 @@ function FarmDetails({ farm }) {
 }
 
 function LotDetails({ lang, varietyTerms, process, processTerm }) {
-  const processInfo = process?.body ? process : processTerm;
+  const key = lang === 'en' ? 'body_en' : 'body';
+  const processInfo = process?.[key] ? process : processTerm;
+  const paragraphs = (body) => (lang === 'en' ? body.split(/\n{2,}/) : termParagraphs(body));
   return (
     <>
-      {varietyTerms.map((t) => (
-        <SubSection key={t.slug} tag="VARIETY" title={lang === 'en' ? `Variety: ${t.name}` : `品種　${t.name}`} paragraphs={termParagraphs(t.body)} />
+      {varietyTerms.filter((t) => t[key]).map((t) => (
+        <SubSection key={t.slug} tag="VARIETY" title={lang === 'en' ? `Variety: ${t.name}` : `品種　${t.name}`} paragraphs={paragraphs(t[key])} />
       ))}
-      {processInfo?.body && (
-        <SubSection tag="PROCESS" title={lang === 'en' ? `Process: ${processInfo.name}` : `精製方法　${processInfo.name}`} paragraphs={termParagraphs(processInfo.body)} />
+      {processInfo?.[key] && (
+        <SubSection tag="PROCESS" title={lang === 'en' ? `Process: ${processInfo.name}` : `精製方法　${processInfo.name}`} paragraphs={paragraphs(processInfo[key])} />
       )}
     </>
   );
@@ -98,9 +102,8 @@ function LotDetails({ lang, varietyTerms, process, processTerm }) {
 export default function StorySection({ lang = 'ja', bean, farm, images = [], chartCropFirst = false, varietyTerms = [], process, processTerm }) {
   const blocks = buildStoryBlocks(bean, farm, lang);
 
-  // 農園の詳細・品種/精製の解説は日本語のみのため、英語表示では出さない
-  const extras = lang === 'en' ? {} : {
-    farm: <FarmDetails farm={farm} />,
+  const extras = {
+    farm: <FarmDetails farm={farm} lang={lang} />,
     lot: <LotDetails lang={lang} varietyTerms={varietyTerms} process={process} processTerm={processTerm} />,
   };
 
