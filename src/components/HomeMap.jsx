@@ -123,8 +123,20 @@ function GlowDot({ x, y, u, on, delay }) {
   );
 }
 
+const STORE_FILTERS = [
+  { key: '', ja: 'すべて', en: 'All' },
+  { key: '二条', ja: '二条', en: 'Nijo' },
+  { key: '伏見', ja: '伏見', en: 'Fushimi' },
+];
+
+function savedStore() {
+  try { return sessionStorage.getItem('store') || ''; } catch { return ''; }
+}
+
 export default function HomeMap({ beans }) {
   const { lang, tr } = useLang();
+  const [store, setStore] = useState(savedStore);
+  const shown = useMemo(() => (store ? beans.filter((b) => b.bean.stores?.includes(store)) : beans), [beans, store]);
   const navigate = useNavigate();
   const [autoId, setAutoId] = useState(null);
   const autoTimer = useRef(0);
@@ -134,7 +146,7 @@ export default function HomeMap({ beans }) {
     clearTimeout(autoTimer.current);
     setAutoId(null);
   }
-  const groups = useMemo(() => groupByCountry(beans), [beans]);
+  const groups = useMemo(() => groupByCountry(shown), [shown]);
   const bySlug = useMemo(() => Object.fromEntries(groups.map((c) => [c.slug, c])), [groups]);
   const ordered = useMemo(() => groups.flatMap((c) => c.list), [groups]);
 
@@ -213,6 +225,13 @@ export default function HomeMap({ beans }) {
     tweenTo(WORLD_VB);
   }
 
+  function chooseStore(key) {
+    setStore(key);
+    try { sessionStorage.setItem('store', key); } catch { /* 保存できなくても絞り込みは動く */ }
+    if (mode !== 'world') enterWorld();
+    stripRef.current?.scrollTo({ left: 0 });
+  }
+
   function selectBean(id, scrollToRow) {
     cancelAuto();
     setSelId(id);
@@ -248,6 +267,24 @@ export default function HomeMap({ beans }) {
 
   return (
     <div>
+      <div className="flex justify-center gap-2 pb-3" role="group" aria-label={tr('店舗で絞り込む', 'Filter by shop')}>
+        {STORE_FILTERS.map((f) => (
+          <button
+            key={f.key}
+            type="button"
+            aria-pressed={store === f.key}
+            onClick={() => chooseStore(f.key)}
+            className="rounded-full px-4 py-[5px] font-serif-jp text-[11px] tracking-[0.12em]"
+            style={{
+              background: store === f.key ? '#6b5a45' : 'transparent',
+              color: store === f.key ? '#faf9f6' : '#6b5a45',
+              border: '.5px solid rgba(107,90,69,.4)',
+            }}
+          >
+            {tr(f.ja, f.en)}
+          </button>
+        ))}
+      </div>
       <div ref={mapBoxRef} className="relative overflow-hidden" style={{ aspectRatio: `${W0} / ${MAPH}`, background: SEA }}>
         <svg
           viewBox={`${vb.x} ${vb.y} ${vb.w} ${vb.w * RATIO}`}
