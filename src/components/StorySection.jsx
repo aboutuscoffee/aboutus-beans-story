@@ -2,6 +2,7 @@ import { flowText, formatAltitude } from '../lib/text';
 import { stripWiki } from '../lib/wikitext';
 import { buildStoryBlocks, termParagraphs } from '../lib/storyBlocks';
 import Reveal from './Reveal';
+import { nameFor } from '../lib/lang';
 import ChartCrop from './ChartCrop';
 
 function Eyebrow({ children }) {
@@ -18,12 +19,12 @@ function regionFor(bean, farm) {
 }
 
 // シールカードの Producer / Region … と同じ書き方で、農園ブロックの前に簡潔なスペック表を置く（値が無い項目は出さない）
-function SpecList({ bean, farm }) {
+function SpecList({ bean, farm, lang }) {
   const items = [
     ['Producer', bean.producer],
     ['Region', regionFor(bean, farm)],
     ['Altitude', formatAltitude(bean.altitude)],
-    ['Variety', flowText(bean.variety)],
+    ['Variety', nameFor(flowText(bean.variety), lang)],
     ['Process', flowText(bean.process)],
   ].filter(([, v]) => v);
   if (items.length === 0) return null;
@@ -90,7 +91,7 @@ function LotDetails({ lang, varietyTerms, process, processTerm }) {
   return (
     <>
       {varietyTerms.filter((t) => t[key]).map((t) => (
-        <SubSection key={t.slug} tag="VARIETY" title={lang === 'en' ? `Variety: ${t.name}` : `品種　${t.name}`} paragraphs={paragraphs(t[key])} />
+        <SubSection key={t.slug} tag="VARIETY" title={lang === 'en' ? `Variety: ${nameFor(t.name, lang)}` : `品種　${t.name}`} paragraphs={paragraphs(t[key])} />
       ))}
       {processInfo?.[key] && (
         <SubSection tag="PROCESS" title={lang === 'en' ? `Process: ${processInfo.name}` : `精製方法　${processInfo.name}`} paragraphs={paragraphs(processInfo[key])} />
@@ -110,7 +111,7 @@ export default function StorySection({ lang = 'ja', bean, farm, images = [], cha
   return (
     <section id="story" className="tight max-w-3xl mx-auto px-6 pt-12 pb-8">
       <h2 className="font-serif-jp text-xl mb-5" style={{ color: '#1A181A' }}>{farm?.name}</h2>
-      <SpecList bean={bean} farm={farm} />
+      <SpecList bean={bean} farm={farm} lang={lang} />
 
       <div className="space-y-12">
         {blocks.map((block, i) => {

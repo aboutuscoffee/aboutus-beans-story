@@ -1,7 +1,7 @@
 import { flowText, extractFlavorTags, extractFlavorTagsEn, formatAltitude } from '../lib/text';
 import RadarChart from './RadarChart';
 import Accordion from './Accordion';
-import { useLang, countryNameFor } from '../lib/lang';
+import { useLang, countryNameFor, nameFor } from '../lib/lang';
 
 function SpecRow({ label, value }) {
   if (!value) return null;
@@ -51,7 +51,7 @@ export default function ProfileSection({ bean, farm, process }) {
           <SpecRow label={tr('標高', 'Altitude')} value={formatAltitude(bean.altitude)} />
         </Accordion>
         <Accordion title={tr('品種・精製方法', 'Variety & Process')}>
-          <SpecRow label={tr('品種', 'Variety')} value={flowText(bean.variety)} />
+          <SpecRow label={tr('品種', 'Variety')} value={nameFor(flowText(bean.variety), lang)} />
           <SpecRow label={tr('精製方法', 'Process')} value={process?.name} />
         </Accordion>
       </div>

@@ -43,3 +43,7 @@ export function LangToggle({ className = '', style }) {
 // 国名の英語表記（国ごとの atlasName。無ければ日本語名のまま）
 export const countryNameFor = (country, lang) =>
   lang === 'en' ? COUNTRY_GEO[country?.slug]?.atlasName ?? country?.name : country?.name;
+
+// 品種名などに混ざる日本語の注記を、英語表示では置き換える
+export const nameFor = (name, lang) =>
+  lang === 'en' && name ? name.replace('（エチオピア在来種）', ' (Ethiopian indigenous)') : name;
