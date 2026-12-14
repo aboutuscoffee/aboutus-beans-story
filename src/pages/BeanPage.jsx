@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import Ripple from '../components/Ripple';
 import { fetchBeanStory } from '../lib/data';
-import { heroImageFor, galleryImagesFor, firstGalleryIsSealCard, heroIsPhoto, chartImageFor } from '../lib/curatedImages';
+import { heroImageFor, photoCandidatesFor, heroIsPhoto, chartImageFor } from '../lib/curatedImages';
+import { useLandscapePhotos } from '../lib/useLandscapePhotos';
 import { buildStoryBlocks } from '../lib/storyBlocks';
 import Hero from '../components/Hero';
 import StorySection from '../components/StorySection';
@@ -41,6 +42,8 @@ export default function BeanPage() {
     return () => { cancelled = true; };
   }, [id, attempt]);
 
+  const photos = useLandscapePhotos(story ? photoCandidatesFor(story.bean) : []);
+
   if (error) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center gap-5 px-6 text-center text-sm" style={{ color: '#5a5248' }}>
@@ -67,7 +70,8 @@ export default function BeanPage() {
   const ended = bean.status === '終売';
 
   // 写真は 左→右→左… と交互に並ぶ。産地マップは、直前の写真と反対側に置く
-  const galleryImages = galleryImagesFor(bean);
+  const chartCard = chartImageFor(bean);
+  const galleryImages = chartCard ? [chartCard, ...photos] : photos;
   const photoCount = Math.min(galleryImages.length, buildStoryBlocks(bean, farm, lang).length);
   const lastPhotoOnLeft = photoCount > 0 && (photoCount - 1) % 2 === 0;
 
@@ -82,7 +86,7 @@ export default function BeanPage() {
       </Link>
       <LangToggle className="fixed top-5 right-5 z-10 px-3 py-2" style={{ color: 'rgba(248,246,242,0.85)', background: 'rgba(26,24,26,0.35)', backdropFilter: 'blur(4px)' }} />
       <Hero bean={bean} farm={farm} country={country} heroImage={heroImageFor(bean)} photo={heroIsPhoto(bean)} chartImage={chartImageFor(bean)} />
-      <StorySection lang={lang} bean={bean} farm={farm} images={galleryImages} chartCropFirst={firstGalleryIsSealCard(bean)} varietyTerms={varietyTerms} process={process} processTerm={processTerm} />
+      <StorySection lang={lang} bean={bean} farm={farm} images={galleryImages} chartCropFirst={Boolean(chartCard)} varietyTerms={varietyTerms} process={process} processTerm={processTerm} />
       <Reveal><OriginSection bean={bean} farm={farm} country={country} mapOnRight={lastPhotoOnLeft} /></Reveal>
       <Reveal><ProfileSection bean={bean} farm={farm} process={process} /></Reveal>
       <Reveal>{ended ? <p className="text-center py-12 font-display text-[12px] tracking-[0.24em]" style={{ color: '#9a9080' }}>This coffee has ended</p> : <CtaSection bean={bean} />}</Reveal>
