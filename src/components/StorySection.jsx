@@ -5,6 +5,20 @@ import Reveal from './Reveal';
 import { nameFor } from '../lib/lang';
 import ChartCrop from './ChartCrop';
 
+// 縦長の写真は 3:2 に切り取り、暗い写真は明るくして見せる
+function Photo({ photo }) {
+  const filter = photo.brightness > 1.02 ? `brightness(${photo.brightness.toFixed(2)}) contrast(1.04)` : undefined;
+  if (!photo.portrait) return <img src={photo.url} alt="" className="w-full h-auto block" style={{ filter }} />;
+  return (
+    <img
+      src={photo.url}
+      alt=""
+      className="w-full block object-cover"
+      style={{ aspectRatio: '3 / 2', objectPosition: `50% ${photo.position}%`, filter }}
+    />
+  );
+}
+
 function Eyebrow({ children }) {
   return <p className="text-[10px] tracking-[0.28em] mb-4" style={{ color: '#9a9080' }}>{children}</p>;
 }
@@ -128,7 +142,7 @@ export default function StorySection({ lang = 'ja', bean, farm, images = [], cha
                     <div className="md:w-5/12 flex-shrink-0 rounded-lg overflow-hidden" style={{ background: '#F0EDE7' }}>
                       {i === 0 && chartCropFirst
                         ? <ChartCrop url={photo} />
-                        : <img src={photo} alt="" className="w-full h-auto block" />}
+                        : <Photo photo={photo} />}
                     </div>
                   )}
                   <div className="flex-1">

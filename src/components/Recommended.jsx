@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { fetchReleasedBeans } from '../lib/data';
-import { chartImageFor, heroImageFor } from '../lib/curatedImages';
+import { heroImageFor } from '../lib/curatedImages';
+import { resolveChart, useChart } from '../lib/beanImages';
 import { sampleChartColor, colorDistance } from '../lib/chartColor';
 import ChartCrop from './ChartCrop';
 import Reveal from './Reveal';
@@ -26,7 +27,7 @@ function pickRecommendations(current, currentColor, pool, colors) {
 
 function Card({ item }) {
   const { lang } = useLang();
-  const chart = chartImageFor(item.bean);
+  const chart = useChart(item.bean);
   const hero = heroImageFor(item.bean);
   return (
     <Link to={`/beans/${item.bean.id}`} className="block group">
@@ -61,13 +62,13 @@ export default function Recommended({ bean, country }) {
       if (cancelled) return;
       setPool(items);
       items.forEach((it) => {
-        sampleChartColor(chartImageFor(it.bean)).then((c) => {
+        resolveChart(it.bean).then(sampleChartColor).then((c) => {
           if (!cancelled && c) setColors((prev) => ({ ...prev, [it.bean.id]: c }));
         });
       });
     }).catch(() => {});
 
-    sampleChartColor(chartImageFor(bean)).then((c) => { if (!cancelled) setCurrentColor(c); });
+    resolveChart(bean).then(sampleChartColor).then((c) => { if (!cancelled) setCurrentColor(c); });
     return () => { cancelled = true; };
   }, [bean.id]);
 
