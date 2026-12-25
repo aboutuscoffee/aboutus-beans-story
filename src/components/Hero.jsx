@@ -4,7 +4,7 @@ import { cardPalette } from '../lib/cardPalette';
 import { useLang, countryNameFor } from '../lib/lang';
 
 const FALLBACK_RGB = [26, 24, 26];
-const FALLBACK_PALETTE = ['#e6dfcf', '#ebe4d4', '#e3dccb', '#ece5d6', '#e6dfcf'];
+const FALLBACK_PALETTE = ['#e7e4dd', '#ebe8e2', '#e4e1da', '#edeae4', '#e7e4dd'];
 
 // 水彩のにじみ（[色の番号, 左%, 上%, 大きさの係数]）。味わいの数だけ色の玉を重ねる想定の配置
 const BLOBS = [
@@ -75,7 +75,7 @@ function WatercolorHero({ bean, farm, country, frontImage, chartImage }) {
   }, [frontImage, chartImage]);
 
   return (
-    <section className="relative h-[50svh] min-h-[420px] w-full overflow-hidden" style={{ background: '#f3f0e8' }}>
+    <section className="relative h-[50svh] min-h-[420px] w-full overflow-hidden" style={{ background: '#f6f5f2' }}>
       {BLOBS.map(([ci, left, top, k], i) => (
         <div
           key={i}

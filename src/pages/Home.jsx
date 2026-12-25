@@ -7,7 +7,7 @@ import Ripple from '../components/Ripple';
 import { LangToggle, useLang } from '../lib/lang';
 import { subscribeToPush, sendTestNotification } from '../lib/push';
 
-const PAGE_BG = '#f3f0e8';
+const PAGE_BG = '#f6f5f2';
 
 function PushTestPanel() {
   const [status, setStatus] = useState('');

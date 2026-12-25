@@ -1,4 +1,4 @@
-const BG = '#f3f0e8';
+const BG = '#f6f5f2';
 const RING = 'rgba(107,90,69,.55)';
 
 // 画面の (x, y) から水の波紋が広がり、クリーム色に染まったところで onCovered（画面遷移）を呼び、

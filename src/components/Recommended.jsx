@@ -31,7 +31,7 @@ function Card({ item }) {
   const hero = heroImageFor(item.bean);
   return (
     <Link to={`/beans/${item.bean.id}`} className="block group">
-      <div className="rounded-lg overflow-hidden" style={{ background: '#E6E1D6' }}>
+      <div className="rounded-lg overflow-hidden" style={{ background: '#e8e6e1' }}>
         {chart ? (
           <ChartCrop url={chart} />
         ) : (

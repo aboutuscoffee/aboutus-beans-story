@@ -139,7 +139,7 @@ export default function StorySection({ lang = 'ja', bean, farm, images = [], cha
                   className={`flex flex-col gap-6 md:gap-10 md:items-center ${i % 2 === 1 ? 'md:flex-row-reverse' : 'md:flex-row'}`}
                 >
                   {photo && (
-                    <div className="md:w-5/12 flex-shrink-0 rounded-lg overflow-hidden" style={{ background: '#F0EDE7' }}>
+                    <div className="md:w-5/12 flex-shrink-0 rounded-lg overflow-hidden" style={{ background: '#f1f0ec' }}>
                       {i === 0 && chartCropFirst
                         ? <ChartCrop url={photo} />
                         : <Photo photo={photo} />}

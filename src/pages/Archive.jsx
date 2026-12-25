@@ -18,7 +18,7 @@ export default function Archive() {
   }, []);
 
   return (
-    <div className="min-h-screen font-sans-jp" style={{ backgroundColor: '#f3f0e8' }}>
+    <div className="min-h-screen font-sans-jp" style={{ backgroundColor: '#f6f5f2' }}>
       <div className="max-w-xl mx-auto px-4 pb-20 relative">
         <LangToggle className="absolute right-4 top-4" />
         <Link to="/" className="inline-block pt-5 text-[11px] tracking-[0.16em]" style={{ color: '#6b5a45' }}>
@@ -43,7 +43,7 @@ export default function Archive() {
                     alt=""
                     loading="lazy"
                     className="block w-full rounded-[10px] object-cover"
-                    style={{ aspectRatio: '164 / 228', background: '#e6e1d6', boxShadow: '0 6px 18px rgba(26,24,26,.14)' }}
+                    style={{ aspectRatio: '164 / 228', background: '#e8e6e1', boxShadow: '0 6px 18px rgba(26,24,26,.14)' }}
                   />
                 )}
                 <p className="mt-2 text-[10px] tracking-[0.12em]" style={{ color: '#9a9080' }}>

@@ -9,9 +9,9 @@ import { cardThumbFor } from '../lib/curatedImages';
 import StoreBadges from './StoreBadges';
 import { prefersReducedMotion } from '../lib/dropRipple';
 
-const SEA = '#e9e5db';
-const LAND = '#d9cfbd';
-const LAND_LINE = '#bfb39c';
+const SEA = '#eceae6';
+const LAND = '#d8d4cc';
+const LAND_LINE = '#bbb5aa';
 const AUTO_OPEN_MS = 2000;
 const LINES = [[0, 0.6, '赤道'], [23.44, 0.4], [-23.44, 0.4]];
 
@@ -430,7 +430,7 @@ export default function HomeMap({ beans }) {
                       alt=""
                       loading="lazy"
                       className="block rounded-[10px] object-cover"
-                      style={{ width: 164, height: 228, background: '#e6e1d6', boxShadow: '0 6px 18px rgba(26,24,26,.16)' }}
+                      style={{ width: 164, height: 228, background: '#e8e6e1', boxShadow: '0 6px 18px rgba(26,24,26,.16)' }}
                     />
                   )}
                   <StoreBadges bean={b.bean} className="absolute right-2 top-2" />
@@ -455,7 +455,7 @@ export default function HomeMap({ beans }) {
               to={`/beans/${b.bean.id}`}
               onMouseEnter={() => setSelId(b.bean.id)}
               className="flex items-center justify-between gap-3 px-[18px] py-[13px] transition-colors"
-              style={{ borderTop: '.5px solid #e6e1d6', background: selId === b.bean.id ? '#f2eee4' : 'transparent' }}
+              style={{ borderTop: '.5px solid #e8e6e1', background: selId === b.bean.id ? '#efede9' : 'transparent' }}
             >
               <span className="flex items-center gap-[13px] min-w-0">
                 {cardImage(b.bean) && (
@@ -464,7 +464,7 @@ export default function HomeMap({ beans }) {
                     alt=""
                     loading="lazy"
                     className="flex-none rounded-[5px] object-cover"
-                    style={{ width: 48, height: 66, background: '#e6e1d6', boxShadow: '0 2px 8px rgba(26,24,26,.16)' }}
+                    style={{ width: 48, height: 66, background: '#e8e6e1', boxShadow: '0 2px 8px rgba(26,24,26,.16)' }}
                   />
                 )}
                 <span className="min-w-0">
