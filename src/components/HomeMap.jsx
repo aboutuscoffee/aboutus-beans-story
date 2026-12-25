@@ -331,7 +331,7 @@ export default function HomeMap({ beans }) {
                   letterSpacing={0.5 * u}
                   style={{ fontFamily: "'Cormorant Garamond', serif", fontWeight: 500 }}
                 >
-                  {lang === 'en' ? p.c.en : p.c.name}
+                  {p.c.en}
                 </text>}
               </g>
             );
