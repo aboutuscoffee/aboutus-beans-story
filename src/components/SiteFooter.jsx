@@ -43,7 +43,7 @@ export default function SiteFooter() {
         src={`${import.meta.env.BASE_URL}logo-wordmark.png`}
         alt="ABOUT US COFFEE"
         className="mx-auto block"
-        style={{ width: '150px', height: 'auto', margin: '2rem auto 0', filter: 'invert(1)', opacity: 0.55 }}
+        style={{ width: '150px', height: 'auto', margin: '2rem auto 0', opacity: 0.55 }}
       />
     </footer>
   );

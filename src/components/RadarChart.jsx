@@ -9,6 +9,7 @@ const AXES = [
 
 const MAX = 5;
 const SIZE = 240;
+const LABEL_PAD = 20; // 左右の長いラベル（Aftertaste など）が切れないための余白
 const CENTER = SIZE / 2;
 const RADIUS = SIZE / 2 - 36;
 
@@ -33,7 +34,7 @@ export default function RadarChart({ bean }) {
 
   return (
     <div className="flex flex-col items-center">
-      <svg viewBox={`0 0 ${SIZE} ${SIZE}`} width={SIZE} height={SIZE}>
+      <svg viewBox={`${-LABEL_PAD} 0 ${SIZE + LABEL_PAD * 2} ${SIZE}`} width={SIZE + LABEL_PAD * 2} height={SIZE} className="max-w-full h-auto">
         {gridLevels.map((level) => (
           <polygon
             key={level}
