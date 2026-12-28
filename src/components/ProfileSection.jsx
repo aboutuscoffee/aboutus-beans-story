@@ -1,4 +1,5 @@
 import { flowText, extractFlavorTags, extractFlavorTagsEn, formatAltitude } from '../lib/text';
+import { flavorTagStyle } from '../lib/flavorColors';
 import Accordion from './Accordion';
 import { useLang, countryNameFor, nameFor } from '../lib/lang';
 
@@ -28,8 +29,7 @@ export default function ProfileSection({ bean, farm, process }) {
               className="font-serif-jp"
               style={{
                 fontSize: '13px',
-                color: '#F8F6F2',
-                background: '#443A35',
+                ...flavorTagStyle(tag),
                 borderRadius: '20px',
                 padding: '6px 16px',
               }}

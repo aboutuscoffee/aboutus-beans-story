@@ -45,9 +45,26 @@ export function formatAltitude(value) {
 }
 
 // taste_en の「The flavor You'll find A, B, and C.」の行からフレーバー語を取り出す
+// 「In the flavour, look for the bright character of …」のような説明文から拾う味の名前（長い名前を先に）
+const EN_TASTES = /coffee blossom|orange blossom|white flowers?|elderflower|jasmine|chamomile|iris|rose|red currant|black currant|cassis|cranberry|strawberry|raspberry|blueberry|cherry|plum|berry|currant|yellow peach|white peach|peach|apricot|nectarine|stone fruit|tropical|mango|pineapple|lemon tea|lemon|mandarin|orange|grapefruit|apple|pear|melon|grape|Darjeeling|Ceylon tea|Assam tea|black tea|green tea|honey|brown sugar|caramel|vanilla|chocolate|cocoa|almond|hazelnut/gi;
+
+// taste_en の「The flavor you'll find A, B, and C.」の1文だけから、味の名前を取り出す
 export function extractFlavorTagsEn(tasteText) {
-  const line = (tasteText || '').split('\n').find((l) => /flavou?r/i.test(l));
-  const match = line?.match(/(?:find|enjoy|notice)\s+(.+?)\.?\s*$/i);
-  if (!match) return [];
-  return match[1].split(/,\s*(?:and\s+)?|\s+and\s+/).map((s) => s.replace(/^(a hint of|hints of|notes of)\s+/i, '').trim()).filter(Boolean);
+  const line = (tasteText || '').replace(/\s+/g, ' ').match(/\bflavou?rs?\b([^.]*)/i)?.[1];
+  if (!line) return [];
+  if (/look for/i.test(line)) {
+    const found = (line.match(EN_TASTES) ?? []).map((s) => (s === 'Darjeeling' ? 'Darjeeling tea' : s));
+    return [...new Set(found)];
+  }
+  const tags = line
+    .replace(/^[\s:,]*(?:(?:you(?:['’]ll| will) (?:find|enjoy|notice)|notes|is|are|brings|of)[\s:,]+)*/i, '')
+    .split(/\s*,\s*(?:and\s+)?|\s+and\s+|\s+with\s+/)
+    .map((s) => s
+      .replace(/^(?:supported by|slightly|(?:an? )?(?:subtle )?hints? of|notes of)\s+/i, '')
+      .replace(/^(?:an? )?hints? of\s+/i, '')
+      .replace(/^floral notes$/i, 'floral')
+      .replace(/grape fruit/i, 'grapefruit')
+      .trim())
+    .filter((s) => s && s.split(' ').length <= 3 && !/character|sweetness|\b(?:a|the)\b/i.test(s));
+  return [...new Set(tags)];
 }
