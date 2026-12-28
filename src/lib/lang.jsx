@@ -1,4 +1,4 @@
-import { createContext, useContext, useState } from 'react';
+import { createContext, useContext, useEffect, useState } from 'react';
 import { COUNTRY_GEO } from './countryGeo';
 
 const LangContext = createContext({ lang: 'ja', setLang: () => {}, tr: (ja) => ja });
@@ -13,6 +13,8 @@ function initialLang() {
 
 export function LangProvider({ children }) {
   const [lang, setLangState] = useState(initialLang);
+  // 改行のしかたや字形をブラウザが正しく選べるように、ページの言語を伝える
+  useEffect(() => { document.documentElement.lang = lang; }, [lang]);
   const setLang = (l) => {
     setLangState(l);
     try { localStorage.setItem('lang', l); } catch { /* 保存できなくても動作には影響しない */ }

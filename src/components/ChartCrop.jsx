@@ -1,6 +1,20 @@
-// シールカード画像のうち、右下のレーダーチャート部分だけを切り出して見せる
-// （現行の全銘柄で同一テンプレート。切り出し位置は x 36〜85% / y 56〜85%）
+import { useEffect, useState } from 'react';
+import { imageInfo, isCardShape } from '../lib/beanImages';
+
+// 数値がまだ無い豆だけで使う予備: シールカード画像のレーダーチャート部分を切り出して見せる。
+// カード画像には「カードだけの縦長」と「左右に余白のある正方形」があり、チャートの位置と大きさが違う
+const TALL = { backgroundSize: '204% auto', backgroundPosition: '70.6% 78.9%' };
+const SQUARE = { backgroundSize: '283% auto', backgroundPosition: '61.5% 78.9%' };
+
 export default function ChartCrop({ url }) {
+  const [info, setInfo] = useState(null);
+  useEffect(() => {
+    let cancelled = false;
+    setInfo(null);
+    imageInfo(url).then((r) => { if (!cancelled) setInfo(r); });
+    return () => { cancelled = true; };
+  }, [url]);
+
   return (
     <div
       role="img"
@@ -8,10 +22,9 @@ export default function ChartCrop({ url }) {
       className="w-full"
       style={{
         aspectRatio: '1.217 / 1',
-        backgroundImage: `url(${url})`,
+        backgroundImage: info ? `url(${url})` : undefined,
         backgroundRepeat: 'no-repeat',
-        backgroundSize: '204% auto',
-        backgroundPosition: '70.6% 78.9%',
+        ...(isCardShape(info) ? TALL : SQUARE),
       }}
     />
   );

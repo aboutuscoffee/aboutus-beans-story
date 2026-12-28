@@ -1,8 +1,6 @@
-import { flowText } from './text';
-
 // テイスト文章を「接客口調」ではなく読み物として書き直したもの。
 // 事実（アロマ・フレーバー・酸味・甘味・アフターテイスト・口当たり）は元のtaste_jaと同一、文体のみ変更。
-// 未対応の豆はflowText(bean.taste_ja)にフォールバックする。
+// 未対応の豆は bean.taste_ja にフォールバックする。
 const CURATED_TASTE = {
   18: 'カップに鼻を近づけると、かすかなカシスを纏った繊細なフローラルがふわりと立ち上がる。ひと口含めば、レッドカラントとプラムの瑞々しい酸味が弾け、ほのかなカシスとアッサムティーのニュアンスが重なりながら、シトラスの爽やかさが後を追いかける。飲み込んだ後には、ブラウンシュガーを思わせるやわらかな甘さがゆっくりと余韻に溶けていく。口当たりはラウンドで滑らか、最後まで丸みのある甘さに包まれる一杯。',
 
@@ -48,5 +46,5 @@ const CURATED_TASTE = {
 };
 
 export function tasteFor(bean) {
-  return CURATED_TASTE[bean.id] ?? flowText(bean.taste_ja);
+  return CURATED_TASTE[bean.id] ?? bean.taste_ja ?? '';
 }

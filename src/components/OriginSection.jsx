@@ -1,5 +1,6 @@
 import RouteMap from './RouteMap';
 import { formatAltitude } from '../lib/text';
+import { toParagraphs } from '../lib/paragraphs';
 import { useLang, countryNameFor } from '../lib/lang';
 
 function parseChips(raw) {
@@ -53,11 +54,11 @@ export default function OriginSection({ bean, farm, country, mapOnRight = false 
             </div>
           )}
 
-          {terroir && (
-            <p className="text-[13px] leading-[1.9] mt-4" style={{ color: '#5a5248' }}>
-              {terroir}
+          {(lang === 'en' ? [terroir] : toParagraphs(terroir)).filter(Boolean).map((p) => (
+            <p key={p} className="body-text text-[13px] leading-[1.9] mt-4" style={{ color: '#5a5248' }}>
+              {p}
             </p>
-          )}
+          ))}
         </div>
       </div>
     </section>

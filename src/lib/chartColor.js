@@ -1,5 +1,6 @@
 // シールカードのレーダーチャートの塗り色を読み取り、豆どうしの「色の近さ」を測る。
-// チャートの位置は ChartCrop と同じ（x 36〜85% / y 56〜85%）。
+// チャートのおおよその位置は、カード画像の x 36〜85% / y 56〜85%。
+import { chartColorHex } from './chart';
 
 const cache = new Map();
 
@@ -46,6 +47,13 @@ export function sampleChartColor(url) {
   });
   cache.set(url, p);
   return p;
+}
+
+// 豆のチャートの色。カードから読み取り済みならそれを使い、無ければ画像から読み取る
+export function chartHsl(bean, url) {
+  const hex = chartColorHex(bean);
+  if (!hex) return sampleChartColor(url);
+  return Promise.resolve(toHsl(...[1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))));
 }
 
 // 0（同じ色）〜 約1（正反対）。色相を主に、彩度・明度を少しだけ見る

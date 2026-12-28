@@ -1,30 +1,49 @@
-import { flowText } from './text';
+import { authorGroups, groupsToParagraphs, toParagraphs } from './paragraphs';
 import { tasteFor } from './curatedTaste';
 
 // description_ja は「農園 → ロット → 味わい」の順で書かれていることが多いため、
 // 「今回/このコーヒー」などロットの話に切り替わる文を境に前後を分ける。
-const LOT_MARKER = /今回|このコーヒー|このロット|このお豆/;
+// 文の途中に出てくるだけの「このコーヒーには…」などは境目にしない
+const LOT_MARKER = /^.{0,25}(今回|このコーヒー|このロット|このお豆)/;
 
-function toSentences(text) {
-  return (text.match(/[^。！？]+[。！？]?/g) ?? []).map((s) => s.trim()).filter(Boolean);
-}
+const TASTE_JOIN = 200; // 味わいは「アロマ」「酸味」など1項目ずつの短い文なので、入るだけまとめる
+const FARM_MIN = 45; // 「農園について」が1〜2行だけにならないための最低文字数
+const size = (groups) => groups.flat().join('').length;
 
-function toParagraphs(sentences) {
-  if (sentences.length === 0) return [];
-  const per = sentences.length <= 3 ? sentences.length : 2;
-  const out = [];
-  for (let i = 0; i < sentences.length; i += per) out.push(sentences.slice(i, i + per).join(''));
-  return out;
+// 農園の話とロットの話の境目をさがす。書き手の段落の頭を優先し、無ければ段落の途中の文で分ける
+function splitFarmAndLot(groups) {
+  const okAt = (farm, lot) => size(farm) >= FARM_MIN && size(lot) >= FARM_MIN;
+  for (let i = 1; i < groups.length; i++) {
+    const [farm, lot] = [groups.slice(0, i), groups.slice(i)];
+    if (LOT_MARKER.test(groups[i][0]) && okAt(farm, lot)) return [farm, lot];
+  }
+  for (let i = 0; i < groups.length; i++) {
+    for (let j = 1; j < groups[i].length; j++) {
+      if (!LOT_MARKER.test(groups[i][j])) continue;
+      const farm = [...groups.slice(0, i), groups[i].slice(0, j)];
+      const lot = [groups[i].slice(j), ...groups.slice(i + 1)];
+      if (okAt(farm, lot)) return [farm, lot];
+    }
+  }
+  // 目印が無いときは、半分に近い段落の切れ目
+  let best = null;
+  for (let i = 1; i < groups.length; i++) {
+    const [farm, lot] = [groups.slice(0, i), groups.slice(i)];
+    const gap = Math.abs(size(farm) - size(lot));
+    if (okAt(farm, lot) && (!best || gap < best.gap)) best = { gap, parts: [farm, lot] };
+  }
+  if (best) return best.parts;
+  if (groups.length === 1 && groups[0].length > 1) {
+    const half = Math.ceil(groups[0].length / 2);
+    const [farm, lot] = [[groups[0].slice(0, half)], [groups[0].slice(half)]];
+    if (okAt(farm, lot)) return [farm, lot];
+  }
+  return [groups, []];
 }
 
 // 用語解説(terms)の本文を段落に整える。「【フレーバーの特性】」のような内部向けの見出し記号は取り除く
 export function termParagraphs(body) {
-  return (body || '')
-    .replace(/\[\[([^|\]]+)\|\w+:[\w-]+\]\]/g, '$1')
-    .replace(/【[^】]*】\n?/g, '')
-    .split(/\n{2,}/)
-    .map((p) => p.replace(/\n/g, '').trim())
-    .filter(Boolean);
+  return toParagraphs((body || '').replace(/【[^】]*】\n?/g, ''));
 }
 
 const LOT_MARKER_EN = /\b(this (lot|coffee|year|harvest)|the lot|the coffee)\b/i;
@@ -66,22 +85,11 @@ export function buildStoryBlocks(bean, farm, lang = 'ja') {
     const en = buildStoryBlocksEn(bean);
     if (en && en.length) return en;
   }
-  const sentences = toSentences(flowText(bean.description_ja || farm?.overview || ''));
-
-  let farmSentences = sentences;
-  let lotSentences = [];
-  if (sentences.length > 1) {
-    let split = sentences.findIndex((s, i) => i >= 1 && LOT_MARKER.test(s));
-    if (split === -1) split = Math.ceil(sentences.length / 2);
-    farmSentences = sentences.slice(0, split);
-    lotSentences = sentences.slice(split);
-  }
-
-  const tasteSentences = toSentences(tasteFor(bean));
+  const [farmGroups, lotGroups] = splitFarmAndLot(authorGroups(bean.description_ja || farm?.overview || ''));
 
   return [
-    { key: 'farm', eyebrow: 'THE FARM — 農園について', paragraphs: toParagraphs(farmSentences) },
-    { key: 'lot', eyebrow: 'THE LOT — このロットについて', paragraphs: toParagraphs(lotSentences) },
-    { key: 'taste', eyebrow: 'THE CUP — 味わい', paragraphs: toParagraphs(tasteSentences) },
+    { key: 'farm', eyebrow: 'THE FARM — 農園について', paragraphs: groupsToParagraphs(farmGroups) },
+    { key: 'lot', eyebrow: 'THE LOT — このロットについて', paragraphs: groupsToParagraphs(lotGroups) },
+    { key: 'taste', eyebrow: 'THE CUP — 味わい', paragraphs: groupsToParagraphs(authorGroups(tasteFor(bean)), TASTE_JOIN) },
   ].filter((b) => b.paragraphs.length > 0);
 }

@@ -1,5 +1,4 @@
 import { flowText, extractFlavorTags, extractFlavorTagsEn, formatAltitude } from '../lib/text';
-import RadarChart from './RadarChart';
 import Accordion from './Accordion';
 import { useLang, countryNameFor, nameFor } from '../lib/lang';
 
@@ -19,9 +18,9 @@ export default function ProfileSection({ bean, farm, process }) {
 
   return (
     <section className="max-w-2xl mx-auto px-6 pb-14">
-      <p className="text-[10px] tracking-[0.28em] mb-4" style={{ color: '#9a9080' }}>{tr('FLAVOR NOTES — フレーバーノート', 'FLAVOR NOTES')}</p>
-
       {tags.length > 0 && (
+        <>
+        <p className="text-[10px] tracking-[0.28em] mb-4" style={{ color: '#9a9080' }}>{tr('FLAVOR NOTES — フレーバーノート', 'FLAVOR NOTES')}</p>
         <div className="flex flex-wrap gap-2 mb-8">
           {tags.map((tag) => (
             <span
@@ -39,9 +38,8 @@ export default function ProfileSection({ bean, farm, process }) {
             </span>
           ))}
         </div>
+        </>
       )}
-
-      <div className="mb-10"><RadarChart bean={bean} /></div>
 
       <div style={{ borderBottom: '0.5px solid #D0C8BE' }}>
         <Accordion title={tr('産地情報', 'Origin')}>

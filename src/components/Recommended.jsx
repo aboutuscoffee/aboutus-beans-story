@@ -3,8 +3,10 @@ import { Link } from 'react-router-dom';
 import { fetchReleasedBeans } from '../lib/data';
 import { heroImageFor } from '../lib/curatedImages';
 import { resolveChart, useChart } from '../lib/beanImages';
-import { sampleChartColor, colorDistance } from '../lib/chartColor';
+import { chartValues } from '../lib/chart';
+import { chartHsl, colorDistance } from '../lib/chartColor';
 import ChartCrop from './ChartCrop';
+import FlavorChart from './FlavorChart';
 import Reveal from './Reveal';
 import { useLang, countryNameFor } from '../lib/lang';
 
@@ -31,8 +33,10 @@ function Card({ item }) {
   const hero = heroImageFor(item.bean);
   return (
     <Link to={`/beans/${item.bean.id}`} className="block group">
-      <div className="rounded-lg overflow-hidden" style={{ background: '#e8e6e1' }}>
-        {chart ? (
+      <div className="rounded-lg overflow-hidden" style={{ background: '#f1f0ec' }}>
+        {chartValues(item.bean) ? (
+          <FlavorChart bean={item.bean} chartUrl={chart} mini />
+        ) : chart ? (
           <ChartCrop url={chart} />
         ) : (
           <div style={{ aspectRatio: '1.217 / 1', background: hero ? `url(${hero}) center/cover` : '#D9D2C4' }} />
@@ -62,13 +66,13 @@ export default function Recommended({ bean, country }) {
       if (cancelled) return;
       setPool(items);
       items.forEach((it) => {
-        resolveChart(it.bean).then(sampleChartColor).then((c) => {
+        resolveChart(it.bean).then((url) => chartHsl(it.bean, url)).then((c) => {
           if (!cancelled && c) setColors((prev) => ({ ...prev, [it.bean.id]: c }));
         });
       });
     }).catch(() => {});
 
-    resolveChart(bean).then(sampleChartColor).then((c) => { if (!cancelled) setCurrentColor(c); });
+    resolveChart(bean).then((url) => chartHsl(bean, url)).then((c) => { if (!cancelled) setCurrentColor(c); });
     return () => { cancelled = true; };
   }, [bean.id]);
 

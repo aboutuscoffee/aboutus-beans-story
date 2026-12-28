@@ -1,9 +1,11 @@
 import { flowText, formatAltitude } from '../lib/text';
 import { stripWiki } from '../lib/wikitext';
+import { toParagraphs } from '../lib/paragraphs';
 import { buildStoryBlocks, termParagraphs } from '../lib/storyBlocks';
 import Reveal from './Reveal';
 import { nameFor } from '../lib/lang';
 import ChartCrop from './ChartCrop';
+import FlavorChart from './FlavorChart';
 
 // 縦長の写真は 3:2 に切り取り、暗い写真は明るくして見せる
 function Photo({ photo }) {
@@ -67,7 +69,7 @@ function SubSection({ tag, title, paragraphs }) {
         </h4>
         <div className="space-y-3 mt-2">
           {paragraphs.map((p, i) => (
-            <p key={i} className="text-[13.5px] leading-[1.95]" style={{ color: '#4a4038' }}>{p}</p>
+            <p key={i} className="body-text text-[13.5px] leading-[1.95]" style={{ color: '#4a4038' }}>{p}</p>
           ))}
         </div>
       </div>
@@ -82,7 +84,7 @@ function FarmDetails({ farm, lang }) {
   return (
     <>
       {areas.map((a) => (
-        <SubSection key={a.name} title={a.name} paragraphs={[flowText(a.description)]} />
+        <SubSection key={a.name} title={a.name} paragraphs={lang === 'en' ? [flowText(a.description)] : toParagraphs(a.description)} />
       ))}
       {awards && (
         <Reveal>
@@ -114,8 +116,9 @@ function LotDetails({ lang, varietyTerms, process, processTerm }) {
   );
 }
 
-export default function StorySection({ lang = 'ja', bean, farm, images = [], chartCropFirst = false, varietyTerms = [], process, processTerm }) {
+export default function StorySection({ lang = 'ja', bean, farm, chart = null, photos = [], varietyTerms = [], process, processTerm }) {
   const blocks = buildStoryBlocks(bean, farm, lang);
+  const images = chart ? [chart, ...photos] : photos; // 先頭はチャート、続けて写真
 
   const extras = {
     farm: <FarmDetails farm={farm} lang={lang} />,
@@ -138,25 +141,27 @@ export default function StorySection({ lang = 'ja', bean, farm, images = [], cha
                 <div
                   className={`flex flex-col gap-6 md:gap-10 md:items-center ${i % 2 === 1 ? 'md:flex-row-reverse' : 'md:flex-row'}`}
                 >
-                  {photo && (
-                    <div className="md:w-5/12 flex-shrink-0 rounded-lg overflow-hidden" style={{ background: '#f1f0ec' }}>
-                      {i === 0 && chartCropFirst
-                        ? <ChartCrop url={photo} />
-                        : <Photo photo={photo} />}
+                  {photo && (photo === chart && chart.drawn ? (
+                    <div className="md:w-5/12 flex-shrink-0">
+                      <FlavorChart bean={bean} chartUrl={chart.url} />
                     </div>
-                  )}
+                  ) : (
+                    <div className="md:w-5/12 flex-shrink-0 rounded-lg overflow-hidden" style={{ background: '#f1f0ec' }}>
+                      {photo === chart ? <ChartCrop url={chart.url} /> : <Photo photo={photo} />}
+                    </div>
+                  ))}
                   <div className="flex-1">
                     <Eyebrow>{block.eyebrow}</Eyebrow>
                     {hasLead ? (
-                      <p className="font-serif-jp text-[16px] leading-[1.9]" style={{ color: '#2c1917', fontWeight: 300, margin: 0 }}>
+                      <p className="body-text font-serif-jp text-[16px] leading-[1.9]" style={{ color: '#2c1917', fontWeight: 300, margin: 0 }}>
                         {first}
                       </p>
                     ) : (
-                      <p className="text-[13.5px] leading-[1.95]" style={{ color: '#4a4038' }}>{first}</p>
+                      <p className="body-text text-[13.5px] leading-[1.95]" style={{ color: '#4a4038' }}>{first}</p>
                     )}
                     <div className="space-y-3 mt-4">
                       {rest.map((p, j) => (
-                        <p key={j} className="text-[13.5px] leading-[1.95]" style={{ color: '#4a4038' }}>{p}</p>
+                        <p key={j} className="body-text text-[13.5px] leading-[1.95]" style={{ color: '#4a4038' }}>{p}</p>
                       ))}
                     </div>
                   </div>

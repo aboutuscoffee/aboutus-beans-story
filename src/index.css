@@ -82,7 +82,7 @@ select {
   }
 }
 
-/* 日本語の本文: 文節の途中で折り返さず、行末に1文字だけ残るのを避ける */
+/* 見出しや名前: 文節の途中で折り返さない */
 .tight p,
 .tight h4 {
   word-break: auto-phrase;
@@ -90,6 +90,13 @@ select {
   text-wrap: pretty;
 }
 
+/* 本文: 文節で折り返すと行の長さがばらばらになって読みにくいため、行の幅いっぱいまで使う
+   ふつうの日本語の組み方（行頭・行末の禁則だけ守る）にする。
+   両端ぞろえは、長い英語名のある行で字間が間のびするので使わない */
+.tight p.body-text {
+  word-break: normal;
+  overflow-wrap: break-word;
+}
 .auto-open-bar {
   width: 0;
   animation: auto-open linear forwards;
