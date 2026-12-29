@@ -1,4 +1,5 @@
 import { flowText, extractFlavorTags, extractFlavorTagsEn, formatAltitude } from '../lib/text';
+import { cardNotes } from '../lib/cardNotes';
 import { flavorTagStyle } from '../lib/flavorColors';
 import Accordion from './Accordion';
 import { useLang, countryNameFor, nameFor } from '../lib/lang';
@@ -15,7 +16,7 @@ function SpecRow({ label, value }) {
 
 export default function ProfileSection({ bean, farm, process }) {
   const { lang, tr } = useLang();
-  const tags = lang === 'en' ? extractFlavorTagsEn(bean.taste_en) : extractFlavorTags(bean.taste_ja);
+  const tags = cardNotes(bean.id, lang) ?? (lang === 'en' ? extractFlavorTagsEn(bean.taste_en) : extractFlavorTags(bean.taste_ja));
 
   return (
     <section className="max-w-2xl mx-auto px-6 pb-14">
