@@ -135,7 +135,9 @@ function savedStore() {
 
 export default function HomeMap({ beans }) {
   const { lang, tr } = useLang();
-  const [store, setStore] = useState(savedStore);
+  const [picked, setStore] = useState(savedStore);
+  // 前に選んだ店舗の豆がなくなっていたら「すべて」を出す
+  const store = beans.some((b) => b.bean.stores?.includes(picked)) ? picked : '';
   const shown = useMemo(() => (store ? beans.filter((b) => b.bean.stores?.includes(store)) : beans), [beans, store]);
   const navigate = useNavigate();
   const [autoId, setAutoId] = useState(null);

@@ -1,21 +1,16 @@
-import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { fetchArchivedBeans } from '../lib/data';
-import { withMinDelay } from '../lib/dropRipple';
+import { useBeans } from '../lib/useBeans';
 import { LangToggle, useLang } from '../lib/lang';
 import { COUNTRY_GEO } from '../lib/countryGeo';
 import { cardThumbFor } from '../lib/curatedImages';
+import LoadFailed from '../components/LoadFailed';
 import Ripple from '../components/Ripple';
 
 // 終売した豆の一覧。カード画像だけを並べて、物語のページへ入れる
 export default function Archive() {
   const { lang, tr } = useLang();
-  const [beans, setBeans] = useState(null);
-  const [error, setError] = useState(null);
-
-  useEffect(() => {
-    withMinDelay(fetchArchivedBeans()).then(setBeans).catch((e) => setError(e.message));
-  }, []);
+  const { beans, error } = useBeans(fetchArchivedBeans);
 
   return (
     <div className="min-h-screen font-sans-jp" style={{ backgroundColor: '#f6f5f2' }}>
@@ -31,7 +26,7 @@ export default function Archive() {
           </p>
         </header>
 
-        {error && <p className="text-center text-sm text-stone-400 py-10">{error}</p>}
+        {error && <LoadFailed />}
         {!error && !beans && <Ripple label="Loading" className="py-20" />}
         {beans && (
           <div className="grid grid-cols-2 gap-x-3 gap-y-6">

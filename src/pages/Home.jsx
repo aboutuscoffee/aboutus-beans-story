@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { fetchReleasedBeans } from '../lib/data';
-import { withMinDelay } from '../lib/dropRipple';
+import { useBeans } from '../lib/useBeans';
+import LoadFailed from '../components/LoadFailed';
 import HomeMap from '../components/HomeMap';
 import { Link } from 'react-router-dom';
 import Ripple from '../components/Ripple';
@@ -62,13 +63,8 @@ function PushTestPanel() {
 
 export default function Home() {
   const { tr } = useLang();
-  const [beans, setBeans] = useState(null);
-  const [error, setError] = useState(null);
+  const { beans, error } = useBeans(fetchReleasedBeans);
   const showPushTest = new URLSearchParams(window.location.search).get('test') === 'push';
-
-  useEffect(() => {
-    withMinDelay(fetchReleasedBeans()).then(setBeans).catch((e) => setError(e.message));
-  }, []);
 
   return (
     <div className="min-h-screen font-sans-jp" style={{ backgroundColor: PAGE_BG }}>
@@ -92,7 +88,7 @@ export default function Home() {
           </p>
         </header>
 
-        {error && <p className="text-center text-sm text-stone-400 py-10">{error}</p>}
+        {error && <LoadFailed />}
         {!error && !beans && <Ripple label="Loading" style={{ aspectRatio: '372 / 262' }} />}
         {beans && <HomeMap beans={beans} />}
         {beans && (

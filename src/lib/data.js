@@ -73,6 +73,8 @@ async function fetchBeansWhere(filter) {
     farmSlugs.size ? supabase.from('farms').select('*').in('slug', [...farmSlugs]) : { data: [] },
     countrySlugs.size ? supabase.from('countries').select('*').in('slug', [...countrySlugs]) : { data: [] },
   ]);
+  // 国が取れないまま進むと豆が国に入らず画面から消えるので、失敗として扱う
+  if (farmsRes.error || countriesRes.error) throw new Error((farmsRes.error ?? countriesRes.error).message);
 
   const farmsBySlug = Object.fromEntries((farmsRes.data ?? []).map((f) => [f.slug, f]));
   const countriesBySlug = Object.fromEntries((countriesRes.data ?? []).map((c) => [c.slug, c]));

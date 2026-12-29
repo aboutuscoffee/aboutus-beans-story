@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import Ripple from '../components/Ripple';
+import { reloadFresh } from '../lib/autoUpdate';
 import { fetchBeanStory } from '../lib/data';
 import { heroImageFor, heroIsPhoto } from '../lib/curatedImages';
 import { useBeanImages } from '../lib/beanImages';
@@ -23,8 +24,6 @@ export default function BeanPage() {
   const [story, setStory] = useState(null);
   const [error, setError] = useState(null);
 
-  const [attempt, setAttempt] = useState(0);
-
   useEffect(() => {
     let cancelled = false;
     setStory(null);
@@ -41,7 +40,7 @@ export default function BeanPage() {
         });
     load(true);
     return () => { cancelled = true; };
-  }, [id, attempt]);
+  }, [id]);
 
   const { chart: chartCard, photos } = useBeanImages(story?.bean);
 
@@ -51,7 +50,7 @@ export default function BeanPage() {
         <p>{error === 'NOT_FOUND' ? tr('この豆のページは見つかりませんでした。', 'This coffee page could not be found.') : tr('ページを読み込めませんでした。', 'The page could not be loaded.')}</p>
         <div className="flex gap-3">
           {error !== 'NOT_FOUND' && (
-            <button type="button" onClick={() => setAttempt((n) => n + 1)} className="px-5 py-2 text-[12px] tracking-[0.1em]" style={{ border: '1px solid #1A181A', color: '#1A181A' }}>
+            <button type="button" onClick={reloadFresh} className="px-5 py-2 text-[12px] tracking-[0.1em]" style={{ border: '1px solid #1A181A', color: '#1A181A' }}>
               {tr('もう一度読み込む', 'Try again')}
             </button>
           )}

@@ -5,6 +5,29 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>ABOUT US COFFEE | 豆のストーリー</title>
+    <script>
+      // 端末に残った古い入り口が、もう無いファイルを探して白い画面になるときの立て直し
+      window.addEventListener('error', function (e) {
+        var t = e.target;
+        if (!t || (t.tagName !== 'SCRIPT' && t.tagName !== 'LINK') || window.__recovering) return;
+        if ((t.src || t.href || '').indexOf('/assets/') < 0) return;
+        window.__recovering = true;
+        var open = function () {
+          var q = new URLSearchParams(location.search);
+          q.set('v', Date.now());
+          location.replace(location.pathname + '?' + q + location.hash);
+        };
+        var last = Number(new URLSearchParams(location.search).get('v')) || 0;
+        if (Date.now() - last > 60000) return open();
+        // 直前に開き直しても出ないときは、繰り返さずにボタンを出す
+        var show = function () {
+          document.getElementById('root').innerHTML =
+            '<div style="padding:40vh 24px 0;text-align:center;font-size:14px;color:#5a5248">ページを読み込めませんでした。<br><br><button type="button" style="border:1px solid #1A181A;color:#1A181A;background:none;padding:8px 20px;font-size:12px">最新の状態に読み込み直す</button></div>';
+          document.querySelector('#root button').onclick = open;
+        };
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', show); else show();
+      }, true);
+    </script>
   </head>
   <body>
     <div id="root"></div>
